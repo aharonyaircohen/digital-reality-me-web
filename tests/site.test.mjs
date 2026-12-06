@@ -101,7 +101,7 @@ test("published posts are visible by category without an archive or disclosure c
 
 test("post runtime URL changes when the GitHub image loader is updated", () => {
   for (const page of [html, postHtml]) {
-    assert.match(page, /scripts\/posts\.mjs\?v=20260924-homepage/);
+    assert.match(page, /scripts\/posts\.mjs\?v=20261206-water-anchor/);
     assert.doesNotMatch(page, /scripts\/posts\.mjs\?v=20260923-runtime/);
   }
 });
@@ -192,6 +192,19 @@ test("posts load from the GitHub API into one shared page template", async () =>
   assert.match(postTemplate, /id="post-featured-image"/);
   assert.match(postTemplate, /post-page-header/);
   await access(resolve(root, "scripts", "posts.mjs"));
+});
+
+test("homepage water anchor points at the water article group", () => {
+  const waterSection = html.match(/<section[^>]*\bid="water"[^>]*>/)?.[0];
+  assert.ok(waterSection, "index.html should contain an element with id=\"water\"");
+  assert.match(waterSection, /data-topic="מים"/);
+});
+
+test("homepage bootstrap waits for profile and posts before scrolling to a hash", async () => {
+  const runtime = await readFile(resolve(root, "scripts/posts.mjs"), "utf8");
+  const bootstrap = runtime.slice(runtime.indexOf('if (typeof document !== "undefined")'));
+  assert.match(bootstrap, /Promise\.allSettled\(\[loadProfile\(\), loadHomepage\(\)\]\)\.then\(\(\) => scrollToHashTarget\(\)\)/);
+  assert.match(bootstrap, /else if \(hasPostGroups\)[\s\S]*loadHomepage\(\)\.finally\(\(\) => scrollToHashTarget\(\)\)/);
 });
 
 test("retired routes and copied media are absent; posts use the shared template", async () => {
