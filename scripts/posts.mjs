@@ -154,6 +154,19 @@ export function homepageFeaturedImageUrl(post) {
   return imageUrl.startsWith(base) ? imageUrl : null;
 }
 
+function scrollToHashTarget() {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  const hash = window.location.hash;
+  if (!hash) return;
+  let id = hash.slice(1);
+  try {
+    id = decodeURIComponent(id);
+  } catch {
+    return;
+  }
+  document.getElementById(id)?.scrollIntoView();
+}
+
 async function loadHomepage() {
   const target = document.querySelector("#post-groups");
   const status = document.querySelector("#post-load-status");
@@ -244,7 +257,14 @@ async function loadPost() {
 }
 
 if (typeof document !== "undefined") {
-  if (document.querySelector("#profile")) loadProfile();
-  if (document.querySelector("#post-groups")) loadHomepage();
+  const hasProfile = document.querySelector("#profile");
+  const hasPostGroups = document.querySelector("#post-groups");
+  if (hasProfile && hasPostGroups) {
+    Promise.allSettled([loadProfile(), loadHomepage()]).then(() => scrollToHashTarget());
+  } else if (hasPostGroups) {
+    loadHomepage().finally(() => scrollToHashTarget());
+  } else if (hasProfile) {
+    loadProfile();
+  }
   if (document.querySelector("#post-content")) loadPost();
 }
