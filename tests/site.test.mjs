@@ -302,3 +302,10 @@ test("homepage JSON is text, not executable markup or arbitrary image locations"
   changed.hero.image = "pages/3988-yac/media/../private.jpg";
   assert.throws(() => renderHomepage(changed), /Invalid homepage image/);
 });
+
+test("legacy /me bio link redirects to the homepage", async () => {
+  const me = await readFile(resolve(root, "me/index.html"), "utf8");
+  assert.match(me, /<meta http-equiv="refresh" content="0; url=\/">/);
+  assert.match(me, /location\.replace\("\/" \+ location\.search \+ location\.hash\)/);
+  assert.match(me, /<link rel="canonical" href="https:\/\/thedigitalreality\.net\/">/);
+});
